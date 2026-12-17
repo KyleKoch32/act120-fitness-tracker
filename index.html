@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#142b43"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Act 120 Fitness Tracker</title>
+<style>
+:root{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#172333;background:#f3f6f9}
+*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{background:#142b43;color:white;padding:22px 18px 18px}h1{font-size:24px;margin:0 0 5px}.sub{color:#c7d4e0;font-size:13px}
+nav{display:flex;gap:6px;padding:10px;background:white;position:sticky;top:0;z-index:2;box-shadow:0 2px 8px #0001}
+nav button{flex:1;padding:10px 4px;border:0;border-radius:9px;background:#edf1f5;color:#26384a;font-weight:650;font-size:12px}
+nav button.active{background:#173c5e;color:white}
+main{max-width:760px;margin:auto;padding:14px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.card{background:white;border:1px solid #e0e6ec;border-radius:14px;padding:14px;margin-bottom:12px}
+.metric{background:#eaf1f7;border-radius:12px;padding:14px}.metric strong{display:block;font-size:25px;margin-top:5px}
+small,.muted{color:#68798a}.muted{font-size:12px}label{display:block;font-size:13px;font-weight:650;margin:12px 0 5px}
+input,select,textarea{width:100%;font:inherit;padding:12px;border:1px solid #cbd5df;border-radius:9px;background:white;color:#172333}
+textarea{min-height:75px}button.primary{width:100%;border:0;border-radius:10px;background:#17633f;color:white;padding:13px;font-size:15px;font-weight:700;margin-top:14px}
+button.secondary{border:0;background:#eaf0f5;border-radius:9px;padding:9px 12px;color:#20374d;font-weight:650}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}.event{padding:10px 0;border-bottom:1px solid #edf0f3}.event:last-child{border:0}
+.progress{height:8px;background:#e8edf1;border-radius:8px;overflow:hidden;margin-top:7px}.progress span{display:block;height:100%;background:#27845b}
+.day{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid #edf0f3;font-size:14px}.day b{width:40px;color:#607487}
+.hidden{display:none}.entry{border:1px solid #e0e6ec;border-radius:12px;padding:12px;margin:10px 0;background:white}
+footer{text-align:center;color:#718092;font-size:11px;padding:20px}
+</style>
+</head>
+<body>
+<header><h1>Act 120 Fitness Tracker</h1><div class="sub">Six-week Pennsylvania law enforcement fitness preparation</div></header>
+<nav>
+<button class="active" data-tab="dashboard">Dashboard</button><button data-tab="log">Log workout</button><button data-tab="plan">6-week plan</button><button data-tab="history">History</button>
+</nav>
+<main>
+<section id="dashboard">
+<div class="grid">
+<div class="metric"><small>Starting 1.5-mile time</small><strong>13:43</strong><small>Your baseline</small></div>
+<div class="metric"><small>Workouts logged</small><strong id="count">0</strong><small>Saved on this device</small></div>
+</div>
+<div class="card"><h3>Training targets</h3><div id="goal-list"></div></div>
+<div class="card"><h3>Latest activity</h3><div id="recent" class="muted">No workouts logged yet. Record your first session in Log workout.</div></div>
+<div class="card muted">Targets are personal training goals, not a guarantee of passing. Confirm current event standards and protocols with MPOETC or your academy.</div>
+</section>
+<section id="log" class="hidden">
+<div class="card"><h3>Record a training session</h3>
+<label>Training week</label><select id="week"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+<label>Date</label><input id="date" type="date">
+<label>Workout day</label><select id="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select>
+<label>Workout type</label><select id="type"><option>Speed intervals</option><option>Upper body and core</option><option>Distance run</option><option>Recovery</option><option>Sprint training</option><option>Fitness endurance</option><option>Practice fitness test</option><option>Other</option></select>
+<div class="grid">
+<div><label>Push-ups (1 min)</label><input id="push" type="number" min="0" placeholder="Reps"></div>
+<div><label>Sit-ups (1 min)</label><input id="sit" type="number" min="0" placeholder="Reps"></div>
+<div><label>300m run (seconds)</label><input id="sprint" type="number" min="0" step=".1" placeholder="Seconds"></div>
+<div><label>1.5-mile time</label><input id="run" placeholder="MM:SS (e.g. 13:43)"></div>
+</div>
+<label>Other running distance (miles)</label><input id="distance" type="number" min="0" step=".1" placeholder="e.g. 2">
+<label>Workout notes</label><textarea id="notes" placeholder="How did it feel? Any improvements or difficulties?"></textarea>
+<button class="primary" id="save">Save workout</button>
+<div id="form-message" class="muted" aria-live="polite"></div>
+</div></section>
+<section id="plan" class="hidden"><div id="weeks"></div></section>
+<section id="history" class="hidden">
+<div class="row"><h3>Workout history</h3><div><button class="secondary" id="export">Export CSV</button></div></div>
+<div class="muted">Your records are stored locally on this device/browser.</div><div id="entries"></div>
+<button class="secondary" id="backup">Download backup JSON</button>
+<button class="secondary" id="restore-button">Import backup JSON</button><input type="file" id="restore" accept="application/json" class="hidden">
+<button class="secondary" id="clear" style="color:#a22;margin-top:12px">Delete all workout data</button>
+</section>
+</main>
+<footer>Act 120 Fitness Tracker · Personal training log · Not an official MPOETC application</footer>
+<script>
+const $=id=>document.getElementById(id);
+let logs=JSON.parse(localStorage.getItem('act120logs')||'[]');
+const plans=[
+['Foundation',['6 × 200m intervals','Push-ups, sit-ups and core','2-mile easy run','Recovery','4 × 100m + 3 × 200m','Strength + 1-mile easy run','Rest']],
+['Build volume',['8 × 200m intervals','Strength and core','2-mile easy run','Recovery','Sprint training','Strength + easy run','Rest']],
+['Build speed',['5 × 400m intervals','Strength and core','2.25-mile easy run','Recovery','Sprint training','Strength + easy run','Rest']],
+['Increase endurance',['6 × 400m intervals','Strength and core','2.5-mile easy run','Recovery','Sprint training','Strength + easy run','Rest']],
+['Test preparation',['4 × 400m + 4 × 200m','Timed strength sets','2-mile easy run','Recovery','Sprint training','Practice fitness test','Rest']],
+['Taper and test',['4 × 200m controlled','Light strength','Easy run','Recovery','Rest','Fitness test','Rest']]
+];
+function seconds(s){let m=String(s||'').trim().match(/^(\d{1,2}):([0-5]\d)$/);return m?+m[1]*60+ +m[2]:null}
+function fmt(n){return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')}
+function save(){localStorage.setItem('act120logs',JSON.stringify(logs));render()}
+function render(){
+$('count').textContent=logs.length;
+let defs=[['Push-ups','push',35,'reps',false],['Sit-ups','sit',45,'reps',false],['300-meter sprint','sprint',59,'sec',true],['1.5-mile run','run',750,'12:30',true]];
+$('goal-list').innerHTML=defs.map(([name,key,target,unit,lower])=>{let vals=logs.map(x=>x[key]).filter(x=>x!==null&&x!==undefined);let best=vals.length?(lower?Math.min(...vals):Math.max(...vals)):null;let shown=best===null?'No result':key==='run'?fmt(best):best+' '+unit;let pct=best===null?0:Math.min(100,(lower?target/best:best/target)*100);return `<div class="event"><div class="row"><b>${name}</b><span>${shown}</span></div><div class="row muted"><span>Goal: ${key==='run'?'12:30':target+' '+unit}</span><span>${best===null?'':Math.round(pct)+'%'}</span></div><div class="progress"><span style="width:${pct}%"></span></div></div>`}).join('');
+$('recent').innerHTML=logs.length?[...logs].slice(-3).reverse().map(x=>`<div class="event"><b>${esc(x.type)}</b><div class="muted">${esc(x.date)} · Week ${x.week}</div></div>`).join(''):'No workouts logged yet. Record your first session in Log workout.';
+$('entries').innerHTML=logs.length?[...logs].reverse().map((x,i)=>`<div class="entry"><div class="row"><b>${esc(x.type)}</b><button class="secondary" data-del="${logs.length-1-i}">Delete</button></div><div class="muted">${esc(x.date)} · Week ${x.week} · ${esc(x.day)}</div><p>Push-ups: ${x.push??'—'} · Sit-ups: ${x.sit??'—'}<br>300m: ${x.sprint??'—'} sec · 1.5 mile: ${x.run==null?'—':fmt(x.run)}</p>${x.distance?`<div>Other distance: ${x.distance} miles</div>`:''}${x.notes?`<div class="muted">${esc(x.notes)}</div>`:''}</div>`).join(''):'<div class="card muted">No workouts logged yet.</div>';
+document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Delete this workout?')){logs.splice(+b.dataset.del,1);save()}});
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));['dashboard','log','plan','history'].forEach(t=>$(t).classList.toggle('hidden',t!==b.dataset.tab));if(b.dataset.tab==='history')render()});
+$('date').value=new Date().toISOString().slice(0,10);
+$('save').onclick=()=>{
+let runText=$('run').value.trim(),run=runText?seconds(runText):null;
+if(runText&&run===null){$('form-message').textContent='Enter the 1.5-mile time as MM:SS, such as 13:43.';return}
+let vals={push:$('push').value,sit:$('sit').value,sprint:$('sprint').value,distance:$('distance').value};
+if(!Object.values(vals).some(v=>v.trim())&&!runText&&!$('notes').value.trim()){ $('form-message').textContent='Enter at least one result or a workout note.';return}
+logs.push({week:+$('week').value,date:$('date').value,day:$('day').value,type:$('type').value,push:vals.push===''?null:+vals.push,sit:vals.sit===''?null:+vals.sit,sprint:vals.sprint===''?null:+vals.sprint,run,distance:vals.distance===''?null:+vals.distance,notes:$('notes').value});
+save();['push','sit','sprint','run','distance','notes'].forEach(id=>$(id).value='');$('form-message').textContent='Workout saved on this device.';document.querySelector('[data-tab="history"]').click();
+};
+$('weeks').innerHTML=plans.map((p,i)=>`<div class="card"><div class="row"><h3>Week ${i+1}: ${p[0]}</h3><label style="margin:0;font-weight:400"><input type="checkbox" style="width:auto" id="wk${i+1}"> Complete</label></div>${p[1].map((d,j)=>`<div class="day"><b>${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'][j]}</b><span>${d}</span></div>`).join('')}</div>`).join('');
+$('export').onclick=()=>{let rows=[['date','week','day','workout','pushups','situps','300m_seconds','1.5mile','distance_miles','notes'],...logs.map(x=>[x.date,x.week,x.day,x.type,x.push??'',x.sit??'',x.sprint??'',x.run==null?'':fmt(x.run),x.distance??'',x.notes??''])];download('act120-workout-log.csv',rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\n'),'text/csv')};
+$('backup').onclick=()=>download('act120-backup.json',JSON.stringify(logs,null,2),'application/json');
+$('restore-button').onclick=()=>$('restore').click();
+$('restore').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!Array.isArray(data))throw 0;if(confirm('Replace current workout history with this backup?')){logs=data;save()}}catch{alert('That backup file could not be read.')}e.target.value=''};
+$('clear').onclick=()=>{if(confirm('Permanently delete all workout records from this browser?')){logs=[];save()}};
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+</script>
+</body></html>
